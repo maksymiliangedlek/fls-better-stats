@@ -1,11 +1,13 @@
 import type { TeamRecord } from "@/lib/stats/aggregates";
+import type { Fact } from "@/lib/stats/facts";
+import { FactsSlider } from "./FactsSlider";
 import styles from "./ClubRecord.module.css";
 
 function signed(value: number): string {
   return value > 0 ? `+${value}` : String(value);
 }
 
-export function ClubRecord({ record }: { record: TeamRecord }) {
+export function ClubRecord({ record, facts }: { record: TeamRecord; facts: Fact[] }) {
   return (
     <section className={styles.band} aria-label="Bilans klubu">
       <div className={styles.inner}>
@@ -34,6 +36,7 @@ export function ClubRecord({ record }: { record: TeamRecord }) {
           </div>
         </dl>
       </div>
+      <FactsSlider facts={facts} />
     </section>
   );
 }

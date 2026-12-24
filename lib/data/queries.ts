@@ -65,6 +65,7 @@ export async function getTeamOverview(): Promise<{ data: TeamOverview; meta: Met
       recentMatches: matches.slice(0, 6),
       matches,
       goalsTimeline: buildGoalsTimeline(matches),
+      // Fresh random order on every visit; the homepage renders per request.
       facts: shuffleFacts(buildFacts(players, matches, allGoals(goalsCache))),
     },
     meta,

@@ -13,13 +13,13 @@ export const dynamic = "force-dynamic";
 
 export default async function Home() {
   const { data } = await getTeamOverview();
-  const { record, topScorers, recentMatches } = data;
+  const { record, topScorers, recentMatches, facts } = data;
 
   return (
     <>
       <HomeLanding />
 
-      {record && <ClubRecord record={record} />}
+      {record && <ClubRecord record={record} facts={facts} />}
 
       {topScorers.length > 0 && (
         <section className="section container">
