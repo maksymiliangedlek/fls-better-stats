@@ -535,7 +535,7 @@ function ProfileCardComponent({
       {behindGlowEnabled && <div className="pc-behind" />}
       <div ref={shellRef} className="pc-card-shell">
         {href ? (
-          <Link href={href} className="pc-card-link" onClick={handleClick} aria-label={`${contactText}: ${name}`}>
+          <Link href={href} className="pc-card-link" onClick={handleClick} aria-label={name}>
             {inner}
           </Link>
         ) : (

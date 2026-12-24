@@ -27,7 +27,11 @@ export default async function PlayersPage() {
           action={<LinkButton href="/compare" variant="navy">Porównaj zawodników</LinkButton>}
         />
         {data.players.length > 0 ? (
-          <RosterGrid players={data.players} />
+          <RosterGrid
+            players={[...data.players].sort(
+              (a, b) => Number(Boolean(b.avatar)) - Number(Boolean(a.avatar)),
+            )}
+          />
         ) : (
           <p style={{ color: "var(--c-muted)" }}>
             Brak danych w pamięci podręcznej. Uruchom synchronizację, aby wczytać skład.
