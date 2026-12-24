@@ -31,6 +31,7 @@ import {
 import { allGoals } from "../stats/goals";
 import { comparePlayers } from "../stats/compare";
 import { mergeTeamMatches, teamMatchesFromPlayers } from "../stats/matches";
+import { buildFacts, shuffleFacts, type Fact } from "../stats/facts";
 import type { PlayerProfile } from "../types/player";
 import type { TeamInfo, TeamMatch } from "../types/team";
 import type { CompareResult } from "../types/compare";
@@ -43,12 +44,15 @@ export interface TeamOverview {
   recentMatches: TeamMatch[];
   matches: TeamMatch[];
   goalsTimeline: GoalsTimelinePoint[];
+  /** Club trivia in random order; empty until match data is cached. */
+  facts: Fact[];
 }
 
 export async function getTeamOverview(): Promise<{ data: TeamOverview; meta: Meta }> {
-  const [team, players, meta] = await Promise.all([
+  const [team, players, goalsCache, meta] = await Promise.all([
     getTeamDataFresh(),
     getAllPlayers(),
+    getGoalsCache(),
     buildMetaEnvelope(),
   ]);
   const matches = mergeTeamMatches(team?.matches ?? [], teamMatchesFromPlayers(players));
@@ -61,6 +65,7 @@ export async function getTeamOverview(): Promise<{ data: TeamOverview; meta: Met
       recentMatches: matches.slice(0, 6),
       matches,
       goalsTimeline: buildGoalsTimeline(matches),
+      facts: shuffleFacts(buildFacts(players, matches, allGoals(goalsCache))),
     },
     meta,
   };
