@@ -1,3 +1,4 @@
+import { mergeAchievements } from "../data/achievements";
 import { STALE_AFTER_MS } from "../fls/config";
 import { displayEventName } from "../fls/events";
 import { allGoals, EMPTY_GOALS_CACHE, type GoalRecord, type GoalsCache } from "../stats/goals";
@@ -12,7 +13,7 @@ function hydratePlayer(profile: PlayerProfile): PlayerProfile {
     ...profile,
     summary: {
       ...profile.summary,
-      achievements: profile.summary.achievements ?? [],
+      achievements: mergeAchievements(profile.slug, profile.summary.achievements),
     },
     games: (profile.games ?? []).map((g) => ({
       ...g,
