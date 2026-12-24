@@ -11,8 +11,8 @@ const TIMES = [0, 0.5, 0.62, 1];
 const EASE: Easing[] = ["easeIn", "easeOut", "easeInOut"];
 /** How far letters collapse toward their word's centre while travelling. */
 const SQUEEZE_EM = 0.28;
-/** Half of the outer gold stroke, in em — strokes paint outside the layout box. */
-const STROKE_OUT_EM = 0.09;
+/** Half of the outer navy stroke, in em — strokes paint outside the layout box. */
+const STROKE_OUT_EM = 0.055;
 
 type Geo = {
   start: [number, number];

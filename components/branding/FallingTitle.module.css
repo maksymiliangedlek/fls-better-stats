@@ -5,7 +5,7 @@
   gap: 0.28em;
   margin: 0;
   width: 100%;
-  /* Extra inline room so the gold outline is not clipped at the edges. */
+  /* Extra inline room so the navy outline is not clipped at the edges. */
   padding: 0.08em 3vw 0.12em;
   box-sizing: border-box;
   font-family: var(--font-monument), var(--font-display);
@@ -19,7 +19,6 @@
   overflow: visible;
   /* Hidden for the first paint; layout still measurable. */
   visibility: hidden;
-  --jersey-gold: 0.18em;
   --jersey-navy: 0.11em;
   --jersey-white: 0.042em;
 }
@@ -43,8 +42,6 @@
   will-change: transform;
   overflow: visible;
   color: transparent;
-  -webkit-text-stroke: var(--jersey-gold) var(--c-gold);
-  paint-order: stroke fill;
 }
 
 .letter::before,
@@ -76,7 +73,6 @@
   .title {
     font-size: calc(min(clamp(2.2rem, 13.2vw, 3.6rem), 12svh) * var(--fit, 1));
     gap: 0.2em;
-    --jersey-gold: 0.13em;
     --jersey-navy: 0.078em;
     --jersey-white: 0.03em;
   }
