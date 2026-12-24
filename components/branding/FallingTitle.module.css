@@ -2,21 +2,26 @@
   display: flex;
   justify-content: center;
   align-items: baseline;
-  gap: 0.85em;
+  gap: 0.28em;
   margin: 0;
   width: 100%;
-  padding-inline: 3vw;
+  /* Extra inline room so the gold outline is not clipped at the edges. */
+  padding: 0.08em 3vw 0.12em;
   box-sizing: border-box;
   font-family: var(--font-monument), var(--font-display);
   /* --fit is measured on mount so the line always fits the viewport. */
-  font-size: calc(clamp(2.45rem, 9.2vw, 6.6rem) * var(--fit, 1));
+  font-size: calc(min(clamp(3.4rem, 14.6vw, 10.2rem), 18svh) * var(--fit, 1));
   font-weight: 400;
   line-height: 1;
   color: var(--c-navy);
   text-transform: uppercase;
   white-space: nowrap;
+  overflow: visible;
   /* Hidden for the first paint; layout still measurable. */
   visibility: hidden;
+  --jersey-gold: 0.18em;
+  --jersey-navy: 0.11em;
+  --jersey-white: 0.042em;
 }
 
 .title[data-ready] {
@@ -25,16 +30,42 @@
 
 .word {
   display: inline-flex;
+  overflow: visible;
   will-change: transform;
 }
 
 /* Tracking lives in margins, not letter-spacing, so nothing reflows mid-flight. */
 .letter {
+  position: relative;
   display: inline-block;
-  margin-right: 0.5em;
+  margin-right: 0.045em;
   transform-origin: center bottom;
   will-change: transform;
+  overflow: visible;
+  color: transparent;
+  -webkit-text-stroke: var(--jersey-gold) var(--c-gold);
+  paint-order: stroke fill;
+}
+
+.letter::before,
+.letter::after {
+  content: attr(data-letter);
+  position: absolute;
+  left: 0;
+  top: 0;
+  pointer-events: none;
+}
+
+.letter::before {
+  color: transparent;
+  -webkit-text-stroke: var(--jersey-navy) var(--c-navy);
+  paint-order: stroke fill;
+}
+
+.letter::after {
   color: var(--c-navy);
+  -webkit-text-stroke: var(--jersey-white) #fff;
+  paint-order: stroke fill;
 }
 
 .letter:last-child {
@@ -43,11 +74,15 @@
 
 @media (max-width: 639px) {
   .title {
-    font-size: calc(clamp(1.7rem, 9.6vw, 2.8rem) * var(--fit, 1));
+    font-size: calc(min(clamp(2.2rem, 13.2vw, 3.6rem), 12svh) * var(--fit, 1));
+    gap: 0.2em;
+    --jersey-gold: 0.13em;
+    --jersey-navy: 0.078em;
+    --jersey-white: 0.03em;
   }
 
   .letter {
-    margin-right: 0.3em;
+    margin-right: 0.03em;
   }
 }
 

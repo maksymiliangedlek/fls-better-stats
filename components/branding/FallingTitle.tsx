@@ -10,7 +10,9 @@ const WORDS = ["OGNIWO", "BIELANY"] as const;
 const TIMES = [0, 0.5, 0.62, 1];
 const EASE: Easing[] = ["easeIn", "easeOut", "easeInOut"];
 /** How far letters collapse toward their word's centre while travelling. */
-const SQUEEZE_EM = 0.45;
+const SQUEEZE_EM = 0.28;
+/** Half of the outer gold stroke, in em — strokes paint outside the layout box. */
+const STROKE_OUT_EM = 0.09;
 
 type Geo = {
   start: [number, number];
@@ -36,7 +38,10 @@ export function FallingTitle({ active, reduced }: { active: boolean; reduced: bo
     const cs = getComputedStyle(h1);
     const available =
       h1.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
-    const natural = b.getBoundingClientRect().right - a.getBoundingClientRect().left;
+    const fontSizeGuess = parseFloat(getComputedStyle(a).fontSize);
+    const strokePad = STROKE_OUT_EM * fontSizeGuess * 2;
+    const natural =
+      b.getBoundingClientRect().right - a.getBoundingClientRect().left + strokePad;
     const fit = natural > 0 ? Math.min(1, (available * 0.98) / natural) : 1;
     h1.style.setProperty("--fit", String(fit));
 
@@ -44,11 +49,13 @@ export function FallingTitle({ active, reduced }: { active: boolean; reduced: bo
     const ra = a.getBoundingClientRect();
     const rb = b.getBoundingClientRect();
     const squeeze = SQUEEZE_EM * fontSize;
+    const strokeOut = STROKE_OUT_EM * fontSize;
     // Collapsing letters inward widens the gap, so the words must travel past
-    // their resting spot by that much again to actually touch.
+    // their resting spot by that much again to actually touch. Outlines sit
+    // outside the layout boxes, so they meet before the boxes do.
     const midA = (WORDS[0].length - 1) / 2;
     const midB = (WORDS[1].length - 1) / 2;
-    const close = rb.left - ra.right + (midA + midB) * squeeze;
+    const close = rb.left - ra.right + (midA + midB) * squeeze - strokeOut * 2;
     setGeo({
       start: [-(ra.right + 80), window.innerWidth - rb.left + 80],
       knock: close / 2,
@@ -108,6 +115,8 @@ export function FallingTitle({ active, reduced }: { active: boolean; reduced: bo
                       letterRefs.current[currentIndex] = el;
                     }}
                     className={styles.letter}
+                    data-letter={ch}
+                    aria-hidden="true"
                     animate={
                       run
                         ? {
