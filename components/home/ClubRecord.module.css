@@ -1,0 +1,86 @@
+.band {
+  background: var(--c-navy);
+  color: #fff;
+}
+
+.inner {
+  width: 100%;
+  max-width: var(--maxw);
+  margin-inline: auto;
+  padding: clamp(2.5rem, 6vw, 4.5rem) 1.25rem clamp(2.75rem, 6vw, 5rem);
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(16rem, 0.85fr);
+  gap: clamp(1.5rem, 4vw, 3.5rem);
+  align-items: end;
+}
+
+.hero {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.15em;
+}
+
+.goals {
+  font-family: var(--font-monument), var(--font-display);
+  font-size: clamp(6.5rem, 22vw, 13.5rem);
+  font-weight: 400;
+  line-height: 0.82;
+  letter-spacing: -0.03em;
+  color: #fff;
+}
+
+.goalsLabel {
+  font-family: var(--font-monument), var(--font-display);
+  font-size: clamp(1.6rem, 4vw, 2.6rem);
+  font-weight: 400;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--c-gold);
+}
+
+.side {
+  margin: 0;
+  display: grid;
+  gap: 1.15rem;
+}
+
+.stat {
+  display: grid;
+  gap: 0.15rem;
+  padding-top: 0.85rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.16);
+}
+
+.stat dt {
+  font-size: 0.78rem;
+  font-weight: 650;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.62);
+}
+
+.stat dd {
+  margin: 0;
+  font-family: var(--font-monument), var(--font-display);
+  font-size: clamp(2rem, 4.4vw, 3.1rem);
+  font-weight: 400;
+  line-height: 0.95;
+  letter-spacing: 0.01em;
+}
+
+.sep {
+  margin-inline: 0.18em;
+  color: rgba(255, 255, 255, 0.4);
+}
+
+@media (max-width: 760px) {
+  .inner {
+    grid-template-columns: 1fr;
+    align-items: start;
+  }
+
+  .goals {
+    font-size: clamp(5.4rem, 28vw, 8rem);
+  }
+}

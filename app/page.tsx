@@ -1,53 +1,24 @@
 import { getTeamOverview } from "@/lib/data/queries";
-import { StatCard } from "@/components/stats/StatCard";
 import { RosterGrid } from "@/components/roster/RosterGrid";
 import { MatchList } from "@/components/stats/MatchList";
 import { SectionShell } from "@/components/stats/SectionShell";
 import { SectionHeading } from "@/components/stats/SectionHeading";
-import { ProgressMeter } from "@/components/stats/ProgressMeter";
-import { Sparkline } from "@/components/charts/Sparkline";
 import { LinkButton } from "@/components/ui/Button";
 import { HomeLanding } from "@/components/branding/HomeLanding";
-import { BootIcon, BalanceIcon, MatchBallIcon } from "@/components/ui/icons";
+import { ClubRecord } from "@/components/home/ClubRecord";
 import styles from "./page.module.css";
 
 export const dynamic = "force-dynamic";
 
 export default async function Home() {
   const { data } = await getTeamOverview();
-  const { record, rosterSize, topScorers, recentMatches, goalsTimeline } = data;
-
-  const gdRange = record
-    ? Math.max(15, Math.ceil((Math.abs(record.goalDifference) + 5) / 5) * 5)
-    : 15;
-  const goalsSeries = goalsTimeline.map((p) => p.gf);
+  const { record, topScorers, recentMatches } = data;
 
   return (
     <>
       <HomeLanding />
 
-      {record && (
-        <section className="section container">
-          <div className={styles.statGrid}>
-            <StatCard label="Mecze" value={record.played} icon={<MatchBallIcon />} accent />
-            <StatCard label="Bramki" value={record.goalsFor} sub={`${record.goalsAgainst} straconych`} icon={<BootIcon />}>
-              {goalsSeries.length > 1 && (
-                <div className={styles.spark}>
-                  <Sparkline data={goalsSeries} />
-                </div>
-              )}
-            </StatCard>
-            <StatCard
-              label="Bilans bramek"
-              value={record.goalDifference > 0 ? `+${record.goalDifference}` : record.goalDifference}
-              icon={<BalanceIcon />}
-            >
-              <ProgressMeter value={record.goalDifference} range={gdRange} />
-            </StatCard>
-          </div>
-          <p className={styles.rosterNote}>{rosterSize} zawodników w bazie</p>
-        </section>
-      )}
+      {record && <ClubRecord record={record} />}
 
       {topScorers.length > 0 && (
         <section className="section container">
