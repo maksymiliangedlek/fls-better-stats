@@ -1,5 +1,6 @@
 import { getTeamOverview } from "@/lib/data/queries";
 import { ScorerPodium } from "@/components/home/ScorerPodium";
+import { LastMatch } from "@/components/home/LastMatch";
 import { MatchList } from "@/components/stats/MatchList";
 import { SectionShell } from "@/components/stats/SectionShell";
 import { SectionHeading } from "@/components/stats/SectionHeading";
@@ -38,9 +39,12 @@ export default async function Home() {
             size="hero"
             action={<LinkButton href="/mecze" variant="navy">Wszystkie mecze</LinkButton>}
           />
-          <SectionShell blur={recentMatches.length > 4}>
-            <MatchList matches={recentMatches} />
-          </SectionShell>
+          <LastMatch match={recentMatches[0]} />
+          {recentMatches.length > 1 && (
+            <SectionShell blur={recentMatches.length - 1 > 4}>
+              <MatchList matches={recentMatches.slice(1)} />
+            </SectionShell>
+          )}
         </section>
       )}
 

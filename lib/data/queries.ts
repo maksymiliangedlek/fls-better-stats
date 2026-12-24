@@ -58,7 +58,7 @@ export async function getTeamOverview(): Promise<{ data: TeamOverview; meta: Met
       record: matches.length > 0 ? buildTeamRecord(matches) : null,
       rosterSize: players.length,
       topScorers: buildLeaderboard(players, "goals").slice(0, 8),
-      recentMatches: matches.slice(0, 5),
+      recentMatches: matches.slice(0, 6),
       matches,
       goalsTimeline: buildGoalsTimeline(matches),
     },

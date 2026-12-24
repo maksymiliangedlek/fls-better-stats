@@ -4,6 +4,8 @@ import type { TeamMatch } from "@/lib/types/team";
 import { formatDate } from "@/lib/client/format";
 import styles from "./MatchList.module.css";
 
+const OUTCOME_LABEL = { W: "Z", D: "R", L: "P" } as const;
+
 export function MatchList({ matches }: { matches: TeamMatch[] }) {
   return (
     <ul className={styles.list}>
@@ -21,7 +23,7 @@ export function MatchList({ matches }: { matches: TeamMatch[] }) {
               <span className={styles.score}>{m.result}</span>
               <span className={m.away === TEAM_NAME ? styles.own : ""}>{m.away}</span>
             </span>
-            {res && <span className={`${styles.pill} ${styles[res]}`}>{res}</span>}
+            {res && <span className={`${styles.pill} ${styles[res]}`}>{OUTCOME_LABEL[res]}</span>}
           </li>
         );
       })}
