@@ -115,9 +115,39 @@ export function mergeTeamMatches(live: TeamMatch[], historical: TeamMatch[]): Te
 
   const unique = new Map<string, TeamMatch>();
   for (const match of byKey.values()) unique.set(fallbackKey(match), match);
-  return Array.from(unique.values()).sort(
+  return collapseRenamedOpponents(Array.from(unique.values())).sort(
     (a, b) => b.date.localeCompare(a.date) || (b.time ?? "").localeCompare(a.time ?? ""),
   );
+}
+
+/**
+ * The same game sometimes shows up twice under two names of one opponent
+ * (a team renamed mid-season). Same date, kickoff and score means one match;
+ * the copy carrying the FLS game id wins.
+ */
+function collapseRenamedOpponents(matches: TeamMatch[]): TeamMatch[] {
+  const kept: TeamMatch[] = [];
+  const slotByKickoff = new Map<string, number>();
+
+  for (const match of matches) {
+    const [home, away] = parseScore(match.result);
+    const scoreHome = match.scoreHome ?? home;
+    const scoreAway = match.scoreAway ?? away;
+    if (!match.time || scoreHome == null || scoreAway == null) {
+      kept.push(match);
+      continue;
+    }
+    const kickoff = `${match.date}|${match.time}|${scoreHome}|${scoreAway}`;
+    const slot = slotByKickoff.get(kickoff);
+    if (slot == null) {
+      slotByKickoff.set(kickoff, kept.length);
+      kept.push(match);
+    } else if (!kept[slot].gameId && match.gameId) {
+      kept[slot] = match;
+    }
+  }
+
+  return kept;
 }
 
 export interface SeasonMatchGroup {
