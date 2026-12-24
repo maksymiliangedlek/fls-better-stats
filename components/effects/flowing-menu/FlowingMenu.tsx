@@ -97,8 +97,9 @@ function MenuItem({
   useEffect(() => {
     const calc = () => {
       const content = marqueeInnerRef.current?.querySelector<HTMLElement>(".marquee__part");
-      if (!content) return;
+      if (!content || content.offsetWidth === 0) return;
       const needed = Math.ceil(window.innerWidth / content.offsetWidth) + 2;
+      if (!Number.isFinite(needed)) return;
       setRepetitions(Math.max(4, needed));
     };
     calc();
