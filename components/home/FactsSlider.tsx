@@ -1,14 +1,12 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
-import Link from "next/link";
 import { AnimatePresence, motion } from "motion/react";
 import { usePrefersReducedMotion } from "@/lib/client/useMediaQuery";
 import type { Fact } from "@/lib/stats/facts";
 import styles from "./FactsSlider.module.css";
 
-const ROTATE_MS = 14_000;
-const TICK_MS = 100;
+const ROTATE_MS = 10_000;
 const SWIPE_PX = 48;
 
 export function FactsSlider({ facts }: { facts: Fact[] }) {
@@ -18,8 +16,6 @@ export function FactsSlider({ facts }: { facts: Fact[] }) {
   const [hovered, setHovered] = useState(false);
   const [focused, setFocused] = useState(false);
   const [hidden, setHidden] = useState(false);
-  const elapsed = useRef(0);
-  const barRef = useRef<HTMLSpanElement>(null);
   const dragStart = useRef<number | null>(null);
   const dragged = useRef(false);
   const count = facts.length;
@@ -27,8 +23,6 @@ export function FactsSlider({ facts }: { facts: Fact[] }) {
   const go = useCallback(
     (step: number) => {
       if (count === 0) return;
-      elapsed.current = 0;
-      if (barRef.current) barRef.current.style.transform = "scaleX(0)";
       setSlide(([current]) => [(current + step + count) % count, step]);
     },
     [count],
@@ -44,16 +38,9 @@ export function FactsSlider({ facts }: { facts: Fact[] }) {
 
   useEffect(() => {
     if (!running) return;
-    const timer = window.setInterval(() => {
-      elapsed.current += TICK_MS;
-      if (elapsed.current >= ROTATE_MS) {
-        go(1);
-      } else if (barRef.current) {
-        barRef.current.style.transform = `scaleX(${elapsed.current / ROTATE_MS})`;
-      }
-    }, TICK_MS);
-    return () => window.clearInterval(timer);
-  }, [running, go]);
+    const timer = window.setTimeout(() => go(1), ROTATE_MS);
+    return () => window.clearTimeout(timer);
+  }, [running, go, index]);
 
   if (count === 0) return null;
 
@@ -92,13 +79,6 @@ export function FactsSlider({ facts }: { facts: Fact[] }) {
         exit: { opacity: 0, x: direction * -56 },
       };
 
-  const body = (
-    <>
-      <span className={styles.value}>{fact.value}</span>
-      <span className={styles.text}>{fact.text}</span>
-    </>
-  );
-
   return (
     <div
       className={styles.wrap}
@@ -123,13 +103,6 @@ export function FactsSlider({ facts }: { facts: Fact[] }) {
         onPointerDown={onPointerDown}
         onPointerUp={onPointerUp}
         onPointerCancel={() => (dragStart.current = null)}
-        onClickCapture={(event) => {
-          if (dragged.current) {
-            event.preventDefault();
-            event.stopPropagation();
-            dragged.current = false;
-          }
-        }}
       >
         <AnimatePresence initial={false} mode="wait">
           <motion.div
@@ -138,18 +111,10 @@ export function FactsSlider({ facts }: { facts: Fact[] }) {
             {...slide}
             transition={{ duration: reduced ? 0 : 0.32, ease: [0.32, 0.72, 0, 1] }}
           >
-            {fact.href ? (
-              <Link
-                href={fact.href}
-                className={styles.body}
-                draggable={false}
-                aria-label={`${fact.value}. ${fact.text} Zobacz profil zawodnika.`}
-              >
-                {body}
-              </Link>
-            ) : (
-              <div className={styles.body}>{body}</div>
-            )}
+            <div className={styles.body}>
+              <span className={styles.value}>{fact.value}</span>
+              <span className={styles.text}>{fact.text}</span>
+            </div>
           </motion.div>
         </AnimatePresence>
       </div>
@@ -159,9 +124,6 @@ export function FactsSlider({ facts }: { facts: Fact[] }) {
       </p>
 
       <div className={styles.foot}>
-        <span className={styles.track} aria-hidden="true">
-          <span ref={barRef} className={styles.bar} />
-        </span>
         <div className={styles.controls}>
           <button type="button" className={styles.control} onClick={() => go(-1)} aria-label="Poprzednia ciekawostka">
             <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
