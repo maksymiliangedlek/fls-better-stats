@@ -44,8 +44,7 @@ function useMousePositionRef(containerRef: RefObject<HTMLElement | null>) {
 /**
  * Adapted from React Bits' VariableProximity for a display font (Anton) that
  * has no variable axes: instead of interpolating font-variation-settings,
- * each letter gets a `--prox` custom property (drives color/glow in CSS)
- * plus a direct scale/lift transform, updated on a rAF loop by cursor
+ * each letter gets a scale/lift transform, updated on a rAF loop by cursor
  * distance — same proximity-radius-falloff idea, different output channel.
  */
 export function useLetterProximity(
@@ -59,7 +58,6 @@ export function useLetterProximity(
     if (!enabled) {
       for (const el of letterRefs.current) {
         if (!el) continue;
-        el.style.removeProperty("--prox");
         el.style.transform = "";
       }
       return;
@@ -77,7 +75,6 @@ export function useLetterProximity(
           const cx = rect.left + rect.width / 2 - containerRect.left;
           const cy = rect.top + rect.height / 2 - containerRect.top;
           const value = falloff(Math.hypot(x - cx, y - cy));
-          el.style.setProperty("--prox", value.toFixed(3));
           const scale = 1 + value * MAX_SCALE;
           const lift = -value * MAX_LIFT_EM;
           el.style.transform = `scale(${scale.toFixed(3)}) translateY(${lift.toFixed(3)}em)`;
