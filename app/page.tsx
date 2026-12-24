@@ -1,5 +1,5 @@
 import { getTeamOverview } from "@/lib/data/queries";
-import { RosterGrid } from "@/components/roster/RosterGrid";
+import { ScorerPodium } from "@/components/home/ScorerPodium";
 import { MatchList } from "@/components/stats/MatchList";
 import { SectionShell } from "@/components/stats/SectionShell";
 import { SectionHeading } from "@/components/stats/SectionHeading";
@@ -27,7 +27,7 @@ export default async function Home() {
             size="hero"
             action={<LinkButton href="/players" variant="navy">Wszyscy zawodnicy</LinkButton>}
           />
-          <RosterGrid players={topScorers} />
+          <ScorerPodium players={topScorers} />
         </section>
       )}
 
