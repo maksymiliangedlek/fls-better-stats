@@ -5,6 +5,7 @@ import { getPlayerDetail } from "@/lib/data/queries";
 import { PlayerCharts } from "@/components/charts/PlayerCharts";
 import { ProfileEntranceSound } from "@/components/effects/ProfileEntranceSound";
 import { GameLogList } from "@/components/stats/GameLogList";
+import { PlayerAchievements } from "@/components/stats/PlayerAchievements";
 import { WinRates } from "@/components/stats/WinRates";
 import { BestBuddies } from "@/components/stats/BestBuddies";
 import { SectionShell } from "@/components/stats/SectionShell";
@@ -109,19 +110,12 @@ export default async function PlayerDetailPage({
               </LinkButton>
             </div>
           </div>
-          {(s.achievements?.length ?? 0) > 0 && (
-            <aside className={styles.achievements} aria-label="Osiągnięcia">
-              <span className={styles.achievementsLabel}>Osiągnięcia</span>
-              <ul className={styles.achievementList}>
-                {(s.achievements ?? []).map((item) => (
-                  <li key={item} className={styles.achievement}>
-                    {item}
-                  </li>
-                ))}
-              </ul>
-            </aside>
-          )}
         </div>
+        {(s.achievements?.length ?? 0) > 0 && (
+          <div className="container">
+            <PlayerAchievements items={s.achievements ?? []} />
+          </div>
+        )}
       </section>
 
       <section className="section container">
