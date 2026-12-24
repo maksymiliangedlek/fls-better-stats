@@ -23,7 +23,6 @@ export default async function PlayersPage() {
     <>
       <section className="section container">
         <SectionHeading
-          eyebrow="Klub"
           title="Zawodnicy"
           action={<LinkButton href="/compare" variant="navy">Porównaj zawodników</LinkButton>}
         />
@@ -38,14 +37,14 @@ export default async function PlayersPage() {
 
       {data.players.length > 0 && (
         <section className="section container">
-          <SectionHeading eyebrow="Ranking" title="Tabela statystyk" />
+          <SectionHeading title="Tabela statystyk" />
           <LeaderboardTable initial={data} />
         </section>
       )}
 
       {duos.length > 0 && (
         <section className="section container">
-          <SectionHeading eyebrow="Zgranie" title="Najlepsze duety" />
+          <SectionHeading title="Najlepsze duety" />
           <DuosTable duos={duos} />
         </section>
       )}

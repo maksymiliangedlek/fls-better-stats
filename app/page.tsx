@@ -52,8 +52,8 @@ export default async function Home() {
       {topScorers.length > 0 && (
         <section className="section container">
           <SectionHeading
-            eyebrow="Zawodnicy"
             title="Najlepsi strzelcy"
+            size="hero"
             action={<LinkButton href="/players" variant="navy">Wszyscy zawodnicy</LinkButton>}
           />
           <RosterGrid players={topScorers} />
@@ -63,8 +63,8 @@ export default async function Home() {
       {recentMatches.length > 0 && (
         <section className="section container">
           <SectionHeading
-            eyebrow="Mecze"
             title="Ostatnie mecze"
+            size="hero"
             action={<LinkButton href="/mecze" variant="navy">Wszystkie mecze</LinkButton>}
           />
           <SectionShell blur={recentMatches.length > 4}>

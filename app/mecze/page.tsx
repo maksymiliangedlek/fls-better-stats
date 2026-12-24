@@ -20,7 +20,7 @@ export default async function MeczePage() {
 
   return (
     <section className="section container">
-      <SectionHeading eyebrow="Klub" title="Mecze" />
+      <SectionHeading title="Mecze" />
       {groups.length > 0 ? (
         groups.map((group) => (
           <div key={group.season} className={styles.group}>

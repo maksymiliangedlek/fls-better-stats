@@ -119,27 +119,27 @@ export default async function PlayerDetailPage({
       </section>
 
       <section className="section container">
-        <SectionHeading eyebrow="Analiza" title="Wykresy" />
+        <SectionHeading title="Wykresy" />
         <PlayerCharts stats={stats} />
       </section>
 
       {stats.winRates.played.games > 0 && (
         <section className="section container">
-          <SectionHeading eyebrow="Skuteczność" title="Win ratio" />
+          <SectionHeading title="Win ratio" />
           <WinRates rates={stats.winRates} />
         </section>
       )}
 
       {(buddies.to.length > 0 || buddies.from.length > 0) && (
         <section className="section container">
-          <SectionHeading eyebrow="Zgranie" title="Best buddies" />
+          <SectionHeading title="Best buddies" />
           <BestBuddies buddies={buddies} />
         </section>
       )}
 
       {profile.games.length > 0 && (
         <section className="section container">
-          <SectionHeading eyebrow="Historia" title="Mecze" />
+          <SectionHeading title="Mecze" />
           <SectionShell blur={profile.games.length > 8}>
             <GameLogList games={profile.games} />
           </SectionShell>

@@ -2,20 +2,17 @@ import type { ReactNode } from "react";
 import styles from "./SectionHeading.module.css";
 
 export function SectionHeading({
-  eyebrow,
   title,
   action,
+  size = "page",
 }: {
-  eyebrow?: string;
   title: string;
   action?: ReactNode;
+  size?: "page" | "hero";
 }) {
   return (
     <div className={styles.wrap}>
-      <div>
-        {eyebrow && <span className="eyebrow">{eyebrow}</span>}
-        <h2 className={styles.title}>{title}</h2>
-      </div>
+      <h2 className={`${styles.title} ${size === "hero" ? styles.hero : ""}`}>{title}</h2>
       {action && <div className={styles.action}>{action}</div>}
     </div>
   );

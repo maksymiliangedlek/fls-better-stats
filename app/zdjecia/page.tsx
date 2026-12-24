@@ -9,7 +9,7 @@ export const metadata: Metadata = {
 export default function ZdjeciaPage() {
   return (
     <section className="section container">
-      <SectionHeading eyebrow="Klub" title="Zdjęcia" />
+      <SectionHeading title="Zdjęcia" />
       <p style={{ color: "var(--c-muted)" }}>Galeria wkrótce.</p>
     </section>
   );

@@ -16,7 +16,7 @@ export default async function ComparePage() {
 
   return (
     <section className="section container">
-      <SectionHeading eyebrow="Head-to-head" title="Porównaj zawodników" />
+      <SectionHeading title="Porównaj zawodników" />
       {data.players.length > 0 ? (
         <Suspense fallback={<p style={{ color: "var(--c-muted)" }}>Ładowanie…</p>}>
           <CompareView roster={data.players} />
