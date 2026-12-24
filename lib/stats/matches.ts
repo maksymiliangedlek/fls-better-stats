@@ -28,6 +28,40 @@ function parseScore(result: string): [number | null, number | null] {
   return [null, null];
 }
 
+export type MatchOutcome = "W" | "D" | "L";
+
+export interface MatchScore {
+  own: number;
+  opp: number;
+  outcome: MatchOutcome;
+  opponent: string;
+}
+
+/** Ogniwo's score, opponent and result. Null when the club is not in the match or the score is missing. */
+export function readMatchScore(match: TeamMatch): MatchScore | null {
+  const isHome = match.home === TEAM_NAME;
+  const isAway = match.away === TEAM_NAME;
+  if (!isHome && !isAway) return null;
+
+  let home = match.scoreHome;
+  let away = match.scoreAway;
+  if (home == null || away == null) {
+    const parsed = parseScore(match.result);
+    if (parsed[0] == null || parsed[1] == null) return null;
+    home = parsed[0];
+    away = parsed[1];
+  }
+
+  const own = isHome ? home : away;
+  const opp = isHome ? away : home;
+  return {
+    own,
+    opp,
+    outcome: own > opp ? "W" : own < opp ? "L" : "D",
+    opponent: isHome ? match.away : match.home,
+  };
+}
+
 /** Unique Ogniwo matches reconstructed from cached player game logs. */
 export function teamMatchesFromPlayers(players: PlayerProfile[]): TeamMatch[] {
   const byKey = new Map<string, TeamMatch>();

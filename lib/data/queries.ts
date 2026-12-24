@@ -41,6 +41,7 @@ export interface TeamOverview {
   rosterSize: number;
   topScorers: LeaderboardEntry[];
   recentMatches: TeamMatch[];
+  matches: TeamMatch[];
   goalsTimeline: GoalsTimelinePoint[];
 }
 
@@ -58,6 +59,7 @@ export async function getTeamOverview(): Promise<{ data: TeamOverview; meta: Met
       rosterSize: players.length,
       topScorers: buildLeaderboard(players, "goals").slice(0, 8),
       recentMatches: matches.slice(0, 5),
+      matches,
       goalsTimeline: buildGoalsTimeline(matches),
     },
     meta,
