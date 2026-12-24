@@ -1,4 +1,5 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
+import { firstNumber, firstString, imageUrl } from "./apollo";
 import { fetchJson, fetchPlayerData, fetchPlayerListPage } from "./client";
 import { CURRENT_LEAGUE, CURRENT_SEASON, TEAM_NAME, TEAM_SLUG } from "./config";
 import { filterOgniwo, parsePlayer } from "./players";
@@ -29,13 +30,19 @@ export async function fetchSeasonRoster(buildId: string, combo: Combo): Promise<
   const data = await fetchJson(buildId, path);
   const rootQuery: any = data.pageProps.__APOLLO_STATE__.ROOT_QUERY ?? {};
   const apollo: any = data.pageProps.__APOLLO_STATE__;
-  const key = Object.keys(rootQuery).find((k) => k.startsWith("competitionPlayersStatistics("));
-  if (!key) return [];
+  const key = Object.keys(rootQuery).find(
+    (k) => k.startsWith("competitionPlayersPublic(") || k.startsWith("competitionPlayersStatistics("),
+  );
+  if (!key) {
+    throw new Error("competitionPlayersPublic not found in ROOT_QUERY — the FLS site may have changed");
+  }
 
   const rows: any[] = rootQuery[key].data ?? [];
   const slugs: string[] = [];
-  for (const row of rows) {
-    if (row.teamName && !String(row.teamName).includes(TEAM_NAME)) continue;
+  for (const rowRef of rows) {
+    const row = resolve(apollo, rowRef);
+    const teamName = firstString(row, "team_name", "teamName");
+    if (teamName && !teamName.includes(TEAM_NAME)) continue;
     const player = resolve(apollo, row.player);
     if (player?.slug) slugs.push(player.slug);
   }
@@ -163,23 +170,29 @@ export interface PlayerListPage {
 
 export function parsePlayerListPage(data: NextDataResponse): PlayerListPage {
   const rootQuery: any = data.pageProps.__APOLLO_STATE__.ROOT_QUERY ?? {};
-  const key = Object.keys(rootQuery).find((k) => k.startsWith("allTimePlayersStatistics("));
-  if (!key) throw new Error("allTimePlayersStatistics not found in ROOT_QUERY");
+  const apollo: any = data.pageProps.__APOLLO_STATE__;
+  const key = Object.keys(rootQuery).find(
+    (k) => k.startsWith("playersPublic(") || k.startsWith("allTimePlayersStatistics("),
+  );
+  if (!key) throw new Error("playersPublic not found in ROOT_QUERY");
 
   const paginator = rootQuery[key];
   const info = paginator.paginatorInfo ?? {};
-  const rows: AllTimePlayerRow[] = (paginator.data ?? []).map((p: any) => ({
-    slug: p.slug,
-    fullName: p.fullName,
-    teamName: p.teamName ?? "",
-    gamesPlayed: p.gamesPlayed ?? 0,
-    goalsScored: p.goalsScored ?? 0,
-    assists: p.assists ?? 0,
-    mvp: p.mvp ?? 0,
-    yellowCards: p.yellowCards ?? 0,
-    redCards: p.redCards ?? 0,
-    avatar: p.avatar?.url ?? null,
-  }));
+  const rows: AllTimePlayerRow[] = (paginator.data ?? []).map((rowRef: any) => {
+    const p = resolve(apollo, rowRef);
+    return {
+      slug: p.slug,
+      fullName: firstString(p, "full_name", "fullName") ?? "",
+      teamName: firstString(p, "team_name", "teamName") ?? "",
+      gamesPlayed: firstNumber(p, "games_played", "gamesPlayed"),
+      goalsScored: firstNumber(p, "goals_scored", "goalsScored"),
+      assists: firstNumber(p, "assists"),
+      mvp: firstNumber(p, "mvp"),
+      yellowCards: firstNumber(p, "yellow_cards", "yellowCards"),
+      redCards: firstNumber(p, "red_cards", "redCards"),
+      avatar: imageUrl(apollo, p.avatar),
+    };
+  });
 
   return {
     rows,

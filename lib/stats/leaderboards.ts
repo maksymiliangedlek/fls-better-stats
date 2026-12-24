@@ -67,7 +67,17 @@ export function buildCurrentSeasonLeaderboard(
 ): LeaderboardEntry[] {
   const entries: LeaderboardEntry[] = [];
   for (const profile of profiles) {
-    const season = profile.seasons.find((s) => s.season.toLowerCase().includes(CURRENT_SEASON.replace("-", " ")));
+    const needle = CURRENT_SEASON.replace("-", " ")
+      .toLowerCase()
+      .normalize("NFD")
+      .replace(/\p{M}/gu, "");
+    const season = profile.seasons.find((s) =>
+      s.season
+        .toLowerCase()
+        .normalize("NFD")
+        .replace(/\p{M}/gu, "")
+        .includes(needle),
+    );
     if (!season) continue;
     const goalContributions = season.goals + season.assists;
     entries.push({

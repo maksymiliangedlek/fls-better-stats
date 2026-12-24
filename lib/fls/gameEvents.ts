@@ -90,7 +90,7 @@ export async function fetchGameDetailsBatch(
   }
 
   const aliases = ids
-    .map((id, i) => `g${i}: gameDetails(id: ${gqlId(id)}, domain: "${FLS_DOMAIN}") ${GAME_DETAILS_FIELDS}`)
+    .map((id, i) => `g${i}: gamePublic(id: ${gqlId(id)}, domain: "${FLS_DOMAIN}") ${GAME_DETAILS_FIELDS}`)
     .join("\n");
   const data = await graphql<Record<string, GameDetails | null>>(`query { ${aliases} }`, timeoutMs);
   return ids.map((_, i) => data[`g${i}`] ?? null);

@@ -9,7 +9,13 @@ export const CURRENT_LEAGUE = "liga-b";
 export const CURRENT_SEASON = "jesien-2026";
 
 export const LEAGUES_TO_PROBE = ["liga-a", "liga-b", "liga-c", "liga-d"] as const;
-export const SEASON_PREFIXES = ["wiosna", "jesien"] as const;
+export const SEASON_PREFIXES = ["wiosna", "zima", "jesien"] as const;
+
+/** FLS winter seasons use a compact span, e.g. 2026 → zima-202627. */
+export function seasonSlug(prefix: (typeof SEASON_PREFIXES)[number], year: number): string {
+  if (prefix === "zima") return `zima-${year}${String(year + 1).slice(-2)}`;
+  return `${prefix}-${year}`;
+}
 
 /** Total pages of lista-zawodnikow is ~726; how many to scan per cron run. */
 export const ROSTER_PAGES_PER_SYNC = 5;
@@ -45,7 +51,7 @@ export function competitionsToProbe(known: Competition[] = []): Competition[] {
   for (const y of [year - 1, year, year + 1]) {
     for (const prefix of SEASON_PREFIXES) {
       for (const league of LEAGUES_TO_PROBE) {
-        out.push({ league, season: `${prefix}-${y}` });
+        out.push({ league, season: seasonSlug(prefix, y) });
       }
     }
   }

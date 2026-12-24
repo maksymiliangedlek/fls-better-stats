@@ -11,6 +11,8 @@ export interface TeamMatch {
   status: string;
   league?: string;
   season?: string;
+  /** FLS Game.id; optional so older cache entries still merge by teams and date. */
+  gameId?: string;
 }
 
 export interface TeamInfo {

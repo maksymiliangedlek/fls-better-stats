@@ -1,4 +1,5 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
+import { apolloField, firstNumber, firstString, gameTeamName, imageUrl, isPlayerKey, pitchName } from "./apollo";
 import { eventName } from "./events";
 import { TEAM_NAME } from "./config";
 import { parseGameDateTime } from "./datetime";
@@ -41,42 +42,49 @@ function perGame(value: number, games: number): number {
 export function parsePlayer(data: NextDataResponse): RawPlayerProfile {
   const apollo = data.pageProps.__APOLLO_STATE__;
 
-  const playerKey = Object.keys(apollo).find((k) => k.startsWith("Player:"));
+  const playerKey = Object.keys(apollo).find(isPlayerKey);
   if (!playerKey) throw new Error("No Player entry in Apollo state");
   const p: any = apollo[playerKey];
+
+  const gamesPlayed = firstNumber(p, "games_played", "gamesPlayed");
+  const goalsScored = firstNumber(p, "goals_scored", "goalsScored");
+  const assists = firstNumber(p, "assists");
+  const competitionPlayers: any[] = apolloField(p, "all_competition_players") ?? [];
+  const playerGames: any[] = apolloField(p, "all_player_games") ?? [];
 
   const summary: PlayerSummary = {
     name: `${p.first_name} ${p.last_name}`,
     dateOfBirth: p.date_of_birth ?? null,
-    games: p.gamesPlayed ?? 0,
-    goals: p.goalsScored ?? 0,
-    assists: p.assists ?? 0,
-    mvp: p.mvp ?? 0,
-    yellowCards: p.yellowCards ?? 0,
-    redCards: p.redCards ?? 0,
-    avatar: p.avatar?.url ?? null,
+    games: gamesPlayed,
+    goals: goalsScored,
+    assists,
+    mvp: firstNumber(p, "mvp"),
+    yellowCards: firstNumber(p, "yellow_cards", "yellowCards"),
+    redCards: firstNumber(p, "red_cards", "redCards"),
+    avatar: imageUrl(apollo, p.avatar),
     achievements: parseAchievements(p.about),
-    goalsPerGame: perGame(p.goalsScored ?? 0, p.gamesPlayed ?? 0),
-    assistsPerGame: perGame(p.assists ?? 0, p.gamesPlayed ?? 0),
-    goalContributions: (p.goalsScored ?? 0) + (p.assists ?? 0),
+    goalsPerGame: perGame(goalsScored, gamesPlayed),
+    assistsPerGame: perGame(assists, gamesPlayed),
+    goalContributions: goalsScored + assists,
   };
 
-  const seasons: SeasonStats[] = (p.all_competition_players ?? []).map((cpRef: any) => {
+  const seasons: SeasonStats[] = competitionPlayers.map((cpRef: any) => {
     const cp = resolve(apollo, cpRef);
     const comp = resolve(apollo, cp.competition);
     return {
       season: comp.name ?? "?",
-      team: cp.teamName ?? "?",
-      games: cp.gamesPlayed ?? 0,
-      goals: cp.goalsScored ?? 0,
-      assists: cp.assists ?? 0,
-      mvp: cp.mvp ?? 0,
-      yellowCards: cp.yellowCards ?? 0,
-      redCards: cp.redCards ?? 0,
+      team: firstString(cp, "team_name", "teamName") ?? "?",
+      games: firstNumber(cp, "games_played", "gamesPlayed"),
+      goals: firstNumber(cp, "goals_scored", "goalsScored"),
+      assists: firstNumber(cp, "assists"),
+      mvp: firstNumber(cp, "mvp"),
+      yellowCards: firstNumber(cp, "yellow_cards", "yellowCards"),
+      redCards: firstNumber(cp, "red_cards", "redCards"),
     };
   });
 
-  const games: GameLog[] = (p.all_player_games ?? []).map((gp: any) => {
+  const games: GameLog[] = playerGames.map((gpRef: any) => {
+    const gp = resolve(apollo, gpRef);
     const game = resolve(apollo, gp.game);
     const events: string[] = (gp.events ?? []).map((eRef: any) => {
       const ev = resolve(apollo, eRef);
@@ -84,13 +92,10 @@ export function parsePlayer(data: NextDataResponse): RawPlayerProfile {
       return eventName(et.id ?? "?", ev.name ?? et.name);
     });
 
-    const home = resolve(apollo, resolve(apollo, game.home_team?.competition_team)?.team);
-    const away = resolve(apollo, resolve(apollo, game.away_team?.competition_team)?.team);
     const round = resolve(apollo, game.round);
     const competition = resolve(apollo, round.competition);
     const league = resolve(apollo, competition.league);
     const season = resolve(apollo, competition.season);
-    const pitch = resolve(apollo, game.pitch);
     const { date, time } = parseGameDateTime(game.game_date);
 
     return {
@@ -99,9 +104,9 @@ export function parsePlayer(data: NextDataResponse): RawPlayerProfile {
       league: league.slug ?? "?",
       season: season.slug ?? "?",
       result: game.result ?? "?",
-      home: home.name ?? "?",
-      away: away.name ?? "?",
-      pitch: pitch.name ?? "?",
+      home: gameTeamName(apollo, game.home_team),
+      away: gameTeamName(apollo, game.away_team),
+      pitch: pitchName(apollo, game.pitch),
       events,
       gameId: game.id != null ? String(game.id) : undefined,
     };
@@ -109,7 +114,7 @@ export function parsePlayer(data: NextDataResponse): RawPlayerProfile {
 
   games.sort((a, b) => b.date.localeCompare(a.date));
 
-  const slugFromData = p.slug ?? playerKey.slice("Player:".length);
+  const slugFromData = p.slug ?? playerKey.slice(playerKey.indexOf(":") + 1);
   return { slug: slugFromData, summary, seasons, games };
 }
 

@@ -2,8 +2,24 @@ import { TEAM_NAME } from "../fls/config";
 import type { PlayerProfile } from "../types/player";
 import type { TeamMatch } from "../types/team";
 
-function matchKey(m: Pick<TeamMatch, "date" | "home" | "away" | "season">): string {
+function matchKey(m: Pick<TeamMatch, "date" | "home" | "away" | "season" | "gameId">): string {
+  if (m.gameId) return `id:${m.gameId}`;
   return `${m.date}|${m.home}|${m.away}|${m.season ?? ""}`;
+}
+
+/** Drop placeholder rows written when FLS team names or dates failed to resolve. */
+export function isCompleteMatch(match: Pick<TeamMatch, "home" | "away" | "date">): boolean {
+  return Boolean(
+    match.home &&
+      match.away &&
+      match.home !== "?" &&
+      match.away !== "?" &&
+      /^\d{4}-\d{2}-\d{2}$/.test(match.date),
+  );
+}
+
+export function usableMatches(matches: TeamMatch[]): TeamMatch[] {
+  return matches.filter(isCompleteMatch);
 }
 
 function parseScore(result: string): [number | null, number | null] {
@@ -18,6 +34,7 @@ export function teamMatchesFromPlayers(players: PlayerProfile[]): TeamMatch[] {
   for (const player of players) {
     for (const game of player.games) {
       if (game.home !== TEAM_NAME && game.away !== TEAM_NAME) continue;
+      if (!isCompleteMatch(game)) continue;
       const key = matchKey(game);
       if (byKey.has(key)) continue;
       const [scoreHome, scoreAway] = parseScore(game.result);
@@ -33,6 +50,7 @@ export function teamMatchesFromPlayers(players: PlayerProfile[]): TeamMatch[] {
         status: "played",
         league: game.league,
         season: game.season,
+        gameId: game.gameId,
       });
     }
   }
@@ -44,12 +62,26 @@ export function teamMatchesFromPlayers(players: PlayerProfile[]): TeamMatch[] {
 /** Historical matches plus the live current-season page; live wins on duplicates. */
 export function mergeTeamMatches(live: TeamMatch[], historical: TeamMatch[]): TeamMatch[] {
   const byKey = new Map<string, TeamMatch>();
-  for (const match of historical) byKey.set(matchKey(match), match);
-  for (const match of live) {
-    const prev = byKey.get(matchKey(match));
-    byKey.set(matchKey(match), prev ? { ...prev, ...match, time: match.time ?? prev.time } : match);
-  }
-  return Array.from(byKey.values()).sort(
+  const fallbackKey = (m: TeamMatch) => `${m.date}|${m.home}|${m.away}|${m.season ?? ""}`;
+
+  const remember = (match: TeamMatch, incomingWins: boolean) => {
+    if (!isCompleteMatch(match)) return;
+    const keys = [matchKey(match), fallbackKey(match)];
+    let prev: TeamMatch | undefined;
+    for (const key of keys) {
+      prev = byKey.get(key);
+      if (prev) break;
+    }
+    const next = prev && incomingWins ? { ...prev, ...match, time: match.time ?? prev.time } : (prev ?? match);
+    for (const key of [matchKey(next), fallbackKey(next)]) byKey.set(key, next);
+  };
+
+  for (const match of historical) remember(match, false);
+  for (const match of live) remember(match, true);
+
+  const unique = new Map<string, TeamMatch>();
+  for (const match of byKey.values()) unique.set(fallbackKey(match), match);
+  return Array.from(unique.values()).sort(
     (a, b) => b.date.localeCompare(a.date) || (b.time ?? "").localeCompare(a.time ?? ""),
   );
 }

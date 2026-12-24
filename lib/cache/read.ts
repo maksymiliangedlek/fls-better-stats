@@ -1,6 +1,7 @@
 import { STALE_AFTER_MS } from "../fls/config";
 import { displayEventName } from "../fls/events";
 import { allGoals, EMPTY_GOALS_CACHE, type GoalRecord, type GoalsCache } from "../stats/goals";
+import { usableMatches } from "../stats/matches";
 import type { PlayerProfile } from "../types/player";
 import type { TeamData } from "../types/team";
 import { getStore } from "./kv";
@@ -30,7 +31,9 @@ export async function getRoster(): Promise<string[]> {
 }
 
 export async function getTeamData(): Promise<TeamData | null> {
-  return getStore().get<TeamData>(KEY_TEAM);
+  const team = await getStore().get<TeamData>(KEY_TEAM);
+  if (!team) return null;
+  return { ...team, matches: usableMatches(team.matches ?? []) };
 }
 
 export async function getPlayer(slug: string): Promise<PlayerProfile | null> {
@@ -64,6 +67,17 @@ export interface Meta {
 }
 
 export async function buildMetaEnvelope(): Promise<Meta> {
-  const meta = await getMeta();
-  return { fetchedAt: meta.lastSyncAt, stale: isStale(meta.lastSyncAt) };
+  const [meta, team] = await Promise.all([getMeta(), getStore().get<TeamData>(KEY_TEAM)]);
+  const brokenMatches = (team?.matches ?? []).some(
+    (match) =>
+      !match.home ||
+      !match.away ||
+      match.home === "?" ||
+      match.away === "?" ||
+      !/^\d{4}-\d{2}-\d{2}$/.test(match.date),
+  );
+  return {
+    fetchedAt: meta.lastSyncAt,
+    stale: isStale(meta.lastSyncAt) || brokenMatches,
+  };
 }

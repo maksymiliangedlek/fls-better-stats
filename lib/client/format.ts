@@ -43,6 +43,8 @@ export function ratio(value: number, games: number): string {
 /** "wiosna-2026" -> "Wiosna 2026" */
 export function formatSeasonSlug(slug: string): string {
   if (!slug || slug === "inne") return "Inne";
+  const winter = /^zima-(\d{4})(\d{2})$/.exec(slug);
+  if (winter) return `Zima ${winter[1]}/${winter[2]}`;
   return slug
     .split("-")
     .map((part) => (part.length === 0 ? part : part[0].toUpperCase() + part.slice(1)))

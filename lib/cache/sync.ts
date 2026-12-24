@@ -20,7 +20,7 @@ import {
 import { discoverRoster, fetchSeasonRoster } from "../fls/discovery";
 import { fetchGameDetailsBatch } from "../fls/gameEvents";
 import { filterOgniwo, parsePlayer } from "../fls/players";
-import { parseTeamData } from "../fls/teams";
+import { parseTeamData, teamPageHasGames } from "../fls/teams";
 import type { PlayerProfile } from "../types/player";
 import type { TeamData } from "../types/team";
 import {
@@ -29,7 +29,7 @@ import {
   parseGameGoals,
   type GoalsCache,
 } from "../stats/goals";
-import { mergeTeamMatches } from "../stats/matches";
+import { mergeTeamMatches, usableMatches } from "../stats/matches";
 import { getStore } from "./kv";
 import { getAllPlayers, getGoalsCache, getMeta, getRoster, getTeamData } from "./read";
 import { KEY_GOALS, KEY_META, KEY_ROSTER, KEY_TEAM, playerKey, type SyncMeta } from "./keys";
@@ -55,7 +55,11 @@ async function fetchTeamCombo(
 ): Promise<TeamData | null> {
   try {
     const raw = await fetchTeamData(buildId, combo.league, combo.season, TEAM_SLUG, timeoutMs);
-    return parseTeamData(raw, combo.league, combo.season);
+    const parsed = parseTeamData(raw, combo.league, combo.season);
+    if (teamPageHasGames(raw) && parsed.matches.length === 0) {
+      throw new Error("FLS team page parsed 0 matches — the API shape may have changed");
+    }
+    return parsed;
   } catch (err) {
     if (err instanceof FlsNotFoundError) return null;
     throw err;
@@ -63,7 +67,7 @@ async function fetchTeamCombo(
 }
 
 async function saveTeamData(team: TeamData, meta: SyncMeta): Promise<void> {
-  await getStore().set(KEY_TEAM, team);
+  await getStore().set(KEY_TEAM, { ...team, matches: usableMatches(team.matches) });
   meta.lastTeamSyncAt = Date.now();
   await saveMeta(meta);
 }
@@ -77,7 +81,7 @@ function pickCurrentTeam(pages: { combo: Competition; data: TeamData }[]): TeamD
     const db = b.data.matches[0]?.date ?? "";
     return db.localeCompare(da);
   })[0];
-  const chosen = seed ?? newest;
+  const chosen = newest?.data.matches[0] ? newest : (seed ?? newest);
   const matches = mergeTeamMatches(
     pages.flatMap((p) => p.data.matches),
     [],
@@ -231,6 +235,10 @@ export async function runDiscovery(
     return { rosterSize: roster.length, combos: meta.combos.length, profilesCached: cached };
   }
 
+  if (cached === 0) {
+    throw new Error("discovery cached 0 profiles — the FLS player API may have changed");
+  }
+
   await store.set(KEY_ROSTER, result.slugs);
   meta.combos = result.combos;
   meta.discovered = true;
@@ -303,6 +311,10 @@ export async function syncPlayerChunk(buildId: string, meta: SyncMeta): Promise<
     }
     if (result.reason instanceof FlsNotFoundError) throw result.reason;
     console.error(`Failed to sync player ${slice[i]}:`, result.reason);
+  }
+
+  if (slice.length > 0 && refreshed === 0) {
+    throw new Error("player sync refreshed 0 profiles — the FLS player API may have changed");
   }
 
   meta.playerSyncIndex = (start + slice.length) % roster.length;
